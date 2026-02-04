@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1-to-1 chat</title>
+</head>
+<input>
+    <h2> one-to-one chat</h2>
+    <input id="userId" placeholder="you user ID"/>
+    <button onclick="register()">Register</button>
+
+    <br>
+    <input id="toUserId" placeholder="Send to user ID"/>
+    <input id="message" placeholder="message"/>
+    <button onclick="sendMessage()">Send</button>
+
+    <ul id="chat"></ul>
+    <script>
+        const socket = io("http://localhost:3000")
+
+        function register(){
+            const userId = document.getElementById("userId").value;
+            socket.emit("register",userId);
+            alert("Registered as" + userId)
+        }
+
+        function sendMessage(){
+            const toUserId =document.getElementById("toUserId").value;
+            const message =document.getElementById("message").value;
+            const fromUserId =document.getElementById("userId").value;
+
+            socket.emit("private_message",{
+                toUserId,
+                message,
+                fromUserId
+            });
+
+            const li = document.createElement("li");
+            li.innerText = `you: ${message}`;
+            document.getElementById("chat").appendChild(li);
+        }
+        socket.on("recive_message", ({message,fromUserId})=>{
+            const li = document.createElement("li");
+            li.innerText = `${fromUserId}: ${message}`
+            document.getElementById("chat").appendChild(li);
+        })
+
+    </script>
+
+
+
+</body>
+</html>
